@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141518" />
+  <meta name="description" content="FormantLoop — Pocket music jam studio with 16-step bitcrushed drums, live autotune & vocoder mic, 2D vocal tract, Karplus-Strong guitar looper, XY glitch pad, and Shepard tone riser." />
+  <title>FormantLoop</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Master Transport Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="brand-dot" id="audioStatusDot"></span>
+          <h1>FORMANTLOOP</h1>
+        </div>
+        <span class="pcm-badge" id="pcmBadge">PCM · 32F</span>
+      </div>
+
+      <div class="transport-row">
+        <button id="playBtn" class="btn-play" aria-label="Play or Stop">
+          <span id="playIcon">▶</span>
+          <span id="playLabel">PLAY</span>
+        </button>
+
+        <div class="bpm-box">
+          <button id="bpmDown" class="bpm-step" aria-label="Decrease BPM">−</button>
+          <div class="bpm-readout">
+            <span id="bpmVal">128</span>
+            <small>BPM</small>
+          </div>
+          <button id="bpmUp" class="bpm-step" aria-label="Increase BPM">+</button>
+        </div>
+
+        <div class="tuning-box">
+          <select id="tuningSelect" aria-label="Musical tuning and scale">
+            <option value="FACGCE">FACGCE</option>
+            <option value="DAEACsE">DAEAC#E</option>
+            <option value="F_MAJOR">F Major</option>
+            <option value="D_MAJOR">D Major</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tab Panels -->
+    <main class="main-panels">
+      <!-- TAB 1: DRUMS -->
+      <section id="tab-drums" class="panel active" aria-label="Drum Beatmaker">
+        <div class="card">
+          <div class="card-head">
+            <h2>16-STEP BEATMAKER</h2>
+            <div class="btn-group">
+              <button id="randPatternBtn" class="btn-sm">RND</button>
+              <button id="clearPatternBtn" class="btn-sm">CLR</button>
+            </div>
+          </div>
+
+          <div id="stepGrid" class="step-grid"></div>
+
+          <div class="drum-actions">
+            <button id="rollBtn" class="btn-roll">HOLD FILL / ROLL</button>
+            <button id="rollSubdivBtn" class="btn-sm btn-subdiv">1/32</button>
+          </div>
+
+          <div class="control-row">
+            <label for="swingSlider">SWING <span id="swingVal" class="mono">8%</span></label>
+            <input id="swingSlider" type="range" min="0" max="50" value="8" />
+          </div>
+
+          <div class="control-row toggle-row">
+            <button id="sidechainToggle" class="chip active">KICK SIDECHAIN</button>
+            <input id="sidechainDepth" type="range" min="10" max="95" value="72" aria-label="Sidechain depth" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>PER-TRACK BITCRUSHER</h2>
+            <div id="crushTrackTabs" class="chip-row">
+              <button class="chip active" data-track="kick">KICK</button>
+              <button class="chip" data-track="snare">SNR</button>
+              <button class="chip" data-track="chat">CH</button>
+              <button class="chip" data-track="ohat">OH</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <label for="trkBits">BITS <span id="trkBitsVal" class="mono">16-bit (clean)</span></label>
+            <input id="trkBits" type="range" min="2" max="16" step="0.5" value="16" />
+          </div>
+          <div class="control-row">
+            <label for="trkRate">SAMPLE RATE <span id="trkRateVal" class="mono">48.0 kHz</span></label>
+            <input id="trkRate" type="range" min="1" max="24" step="1" value="1" />
+          </div>
+          <div class="control-row">
+            <label for="trkMix">CRUSH MIX <span id="trkMixVal" class="mono">0%</span></label>
+            <input id="trkMix" type="range" min="0" max="100" value="0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GUITAR / LOOPER -->
+      <section id="tab-guitar" class="panel" aria-label="Guitar and Looper">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>KARPLUS-STRONG GUITAR</h2>
+              <small id="tuningSubtitle" class="muted">Midwest Emo · F Maj9</small>
+            </div>
+            <div class="btn-group">
+              <button id="strumDownBtn" class="btn-sm">STRUM ↓</button>
+              <button id="strumUpBtn" class="btn-sm">↑</button>
+            </div>
+          </div>
+
+          <div class="fret-legend">
+            <span>0</span><span>2</span><span>4</span><span>5</span><span>7</span><span>9</span><span>12</span>
+          </div>
+          <div id="guitarBoard" class="guitar-board"></div>
+
+          <div class="control-row">
+            <label for="guitarBright">PLUCK BRIGHTNESS <span id="guitarBrightVal" class="mono">55%</span></label>
+            <input id="guitarBright" type="range" min="25" max="65" value="55" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>4-BAR CLOCK LOOPER</h2>
+            <span id="loopStatus" class="mono status-tag">IDLE</span>
+          </div>
+          <div class="loop-progress-wrap">
+            <div id="loopProgressBar" class="loop-progress-bar"></div>
+          </div>
+          <div class="btn-group-full">
+            <button id="loopRecBtn" class="btn-accent">REC (1-BAR COUNT-IN)</button>
+            <button id="loopClearBtn" class="btn-sm">CLEAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VOX / TRACT -->
+      <section id="tab-vox" class="panel" aria-label="Mic Engine and Vocal Tract">
+        <div class="card">
+          <div class="card-head">
+            <h2>LIVE MIC ENGINE</h2>
+            <button id="micToggleBtn" class="btn-sm btn-mic">MIC OFF</button>
+          </div>
+
+          <div class="pitch-meter">
+            <div class="pitch-readout">
+              <small>IN</small>
+              <span id="detNote" class="mono">--</span>
+            </div>
+            <div class="pitch-arrow">→</div>
+            <div class="pitch-readout">
+              <small>SNAP</small>
+              <span id="snapNote" class="mono accent">--</span>
+            </div>
+            <div class="gate-bar-wrap">
+              <div id="micLevelBar" class="gate-bar"></div>
+              <div id="gateMarker" class="gate-marker"></div>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <button id="autotuneToggle" class="chip active">AUTOTUNE</button>
+            <button id="vocoderToggle" class="chip">16-BAND VOCODER</button>
+            <button id="echoCancelToggle" class="chip">ECHO CANCEL: OFF</button>
+          </div>
+
+          <div class="control-row">
+            <label for="retuneSlider">RETUNE SPEED <span id="retuneVal" class="mono">72%</span></label>
+            <input id="retuneSlider" type="range" min="0" max="100" value="72" />
+          </div>
+          <div class="control-row">
+            <label for="formantSlider">FORMANT SHIFT <span id="formantVal" class="mono">0</span></label>
+            <input id="formantSlider" type="range" min="-100" max="100" value="0" />
+          </div>
+          <div class="control-row">
+            <label for="gateSlider">NOISE GATE <span id="gateVal" class="mono">25</span></label>
+            <input id="gateSlider" type="range" min="5" max="150" value="25" />
+          </div>
+
+          <div class="harm-grid">
+            <div class="mini-slider">
+              <label>ROOT</label>
+              <input id="harmRoot" type="range" min="0" max="100" value="100" />
+            </div>
+            <div class="mini-slider">
+              <label>3RD</label>
+              <input id="harmThird" type="range" min="0" max="100" value="45" />
+            </div>
+            <div class="mini-slider">
+              <label>5TH</label>
+              <input id="harmFifth" type="range" min="0" max="100" value="40" />
+            </div>
+            <div class="mini-slider">
+              <label>OCT</label>
+              <input id="harmOct" type="range" min="0" max="100" value="30" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2D VOCAL TRACT</h2>
+            <div class="btn-group">
+              <button id="tractChordToggle" class="chip">HARMONIZE</button>
+              <button id="tractLatchToggle" class="chip">LATCH</button>
+            </div>
+          </div>
+          <div class="canvas-wrap tract-wrap">
+            <canvas id="tractCanvas" width="360" height="190"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MIX / FX -->
+      <section id="tab-mix" class="panel" aria-label="Mixer and Master FX">
+        <div class="card">
+          <div class="card-head">
+            <h2>CHANNEL FADERS</h2>
+            <canvas id="scopeCanvas" width="120" height="24"></canvas>
+          </div>
+          <div class="faders-row">
+            <div class="fader-col">
+              <input class="v-fader" type="range" min="0" max="130" value="90" data-ch="drums" />
+              <label>DRM</label>
+            </div>
+            <div class="fader-col">
+              <input class="v-fader" type="range" min="0" max="130" value="85" data-ch="guitar" />
+              <label>GTR</label>
+            </div>
+            <div class="fader-col">
+              <input class="v-fader" type="range" min="0" max="130" value="85" data-ch="mic" />
+              <label>VOX</label>
+            </div>
+            <div class="fader-col">
+              <input class="v-fader" type="range" min="0" max="130" value="75" data-ch="tract" />
+              <label>TRC</label>
+            </div>
+            <div class="fader-col">
+              <input class="v-fader" type="range" min="0" max="130" value="45" data-ch="riser" />
+              <label>RSR</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>SHEPARD TONE RISER</h2>
+            <button id="binauralToggle" class="chip active">BINAURAL</button>
+          </div>
+          <div class="control-row">
+            <label for="riserSlider">RISER / TENSION <span id="riserVal" class="mono">0%</span></label>
+            <input id="riserSlider" type="range" min="0" max="100" value="0" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>XY GLITCH PAD</h2>
+            <span id="glitchReadout" class="mono muted">HOLD TO GLITCH</span>
+          </div>
+          <div class="canvas-wrap glitch-wrap">
+            <canvas id="glitchCanvas" width="360" height="170"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>MASTER BITCRUSHER</h2>
+            <span class="muted mono" id="masterCrushTag">BYPASS</span>
+          </div>
+          <div class="control-row">
+            <label for="masterBits">BITS <span id="masterBitsVal" class="mono">16-bit</span></label>
+            <input id="masterBits" type="range" min="2" max="16" step="0.5" value="16" />
+          </div>
+          <div class="control-row">
+            <label for="masterRate">SAMPLE RATE <span id="masterRateVal" class="mono">48.0 kHz</span></label>
+            <input id="masterRate" type="range" min="1" max="24" step="1" value="1" />
+          </div>
+          <div class="control-row">
+            <label for="masterCrushMix">MIX <span id="masterCrushMixVal" class="mono">0%</span></label>
+            <input id="masterCrushMix" type="range" min="0" max="100" value="0" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>UNCOMPRESSED WAV EXPORT</h2>
+            <button id="wavDepthBtn" class="chip active">24-BIT PCM</button>
+          </div>
+          <div class="btn-group-full">
+            <button id="wavRecBtn" class="btn-wav">● RECORD WAV</button>
+            <span id="wavTimer" class="mono wav-timer">00:00.0</span>
+          </div>
+          <div id="wavStatus" class="wav-status muted">Raw linear PCM · zero lossy compression</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom 4-Tab Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Tabs">
+      <button class="nav-btn active" data-tab="drums">
+        <span class="nav-icon">◫</span>
+        <span>Drums</span>
+      </button>
+      <button class="nav-btn" data-tab="guitar">
+        <span class="nav-icon">≋</span>
+        <span>Guitar/Loop</span>
+      </button>
+      <button class="nav-btn" data-tab="vox">
+        <span class="nav-icon">◎</span>
+        <span>Vox/Tract</span>
+      </button>
+      <button class="nav-btn" data-tab="mix">
+        <span class="nav-icon">⫼</span>
+        <span>Mix/FX</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./js/ui/app.js"></script>
+</body>
+</html>

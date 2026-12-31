@@ -1,0 +1,11 @@
+# Android / Gradle build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+*.iml
+.idea/
+.DS_Store
+node_modules/
+*.log
